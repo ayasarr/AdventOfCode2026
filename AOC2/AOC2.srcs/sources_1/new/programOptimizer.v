@@ -72,7 +72,7 @@ begin
                         cV <= cV + 1;
                 endcase
             end
-            if(s_axis_tlast)
+            if(s_axis_tvalid & s_axis_tlast)
                 parse <= 1'b1;
         end
         else

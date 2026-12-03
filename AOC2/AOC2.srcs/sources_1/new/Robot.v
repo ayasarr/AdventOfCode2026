@@ -48,7 +48,7 @@ begin
     begin
         totalDist <= 0;
         currentLoc <= R;
-        s_axis_tready <= 1'b1;
+        s_axis_tready <= 1'b0;
     end
     else
     begin

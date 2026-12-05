@@ -2848,10 +2848,34 @@
           "top_0/loadData"
         ]
       },
+      "AXIMapBufferIn_0_loadIdx": {
+        "ports": [
+          "AXIMapBufferIn_0/loadIdx",
+          "top_0/loadIdx"
+        ]
+      },
+      "AXIMapBufferIn_0_loadTree": {
+        "ports": [
+          "AXIMapBufferIn_0/loadTree",
+          "top_0/loadTree"
+        ]
+      },
       "AXIMapBufferIn_0_loadWe": {
         "ports": [
           "AXIMapBufferIn_0/loadWe",
           "top_0/loadWe"
+        ]
+      },
+      "AXIMapBufferIn_0_loadXY": {
+        "ports": [
+          "AXIMapBufferIn_0/loadXY",
+          "top_0/loadXY"
+        ]
+      },
+      "AXIMapBufferIn_0_numTrees": {
+        "ports": [
+          "AXIMapBufferIn_0/numTrees",
+          "top_0/numTrees"
         ]
       },
       "GPIO_PARTSW_gpio_io_o": {

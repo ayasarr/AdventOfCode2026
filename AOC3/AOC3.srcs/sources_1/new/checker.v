@@ -25,12 +25,12 @@ reg [1:0] currentState, nextState;
 reg [7:0] treeLocX, treeLocY;
 
 
-reg [3:0] searchValid;      // [0],[1]: in the tree RAM, [2]: at distReg, [3]: at the corner registers
-reg [2:0] validCoordReg;    // validCoord, waiting 3 clocks for the map RAMs
+reg [3:0] searchValid;      
+reg [2:0] validCoordReg;   
 
 wire searchEnd, checkDone;
-assign searchEnd = searchAddr == numTrees;      // the whole list has been given
-assign checkDone = searchEnd && searchValid == 0 && validCoordReg == 0;     // and the stages are empty
+assign searchEnd = searchAddr == numTrees;   
+assign checkDone = searchEnd && searchValid == 0 && validCoordReg == 0;     
 assign done = currentState == S_DONE | currentState == S_IDLE;
 
 treeRAM ramSearch (.clk(clk),.loadWe(loadTree),.loadAddr(loadIdx),.loadData(loadXY),.addr(searchAddr[10:0]),.q({searchLocX,searchLocY}));

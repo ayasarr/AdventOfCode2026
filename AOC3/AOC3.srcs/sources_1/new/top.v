@@ -15,14 +15,14 @@ output reg [31:0] totalCount;
 genvar i;
 
 wire [15:0] dataOut;
-reg [7:0] treeLocX, treeLocY;
+reg [11:0] treeAddr;    //address of the next tree in the list
 wire [7:0] nextTreeLocX, nextTreeLocY;
 assign {nextTreeLocX,nextTreeLocY} = dataOut;
 
 wire freeChecker;
 wire [31:0] doneStat;
 reg [31:0] startCheck;
-reg searchDone,pop;
+reg pop,popReg;
 reg partSW;
 
 assign freeChecker = doneStat[31] | doneStat[30] | doneStat[29] | doneStat[28] | doneStat[27] | doneStat[26] | doneStat[25] | doneStat[24] | doneStat[23] | doneStat[22] | 
@@ -30,48 +30,28 @@ doneStat[21] | doneStat[20] | doneStat[19] | doneStat[18] | doneStat[17] | doneS
 doneStat[5] | doneStat[4] | doneStat[3] | doneStat[2] | doneStat[1] | doneStat[0];
 
 
-// ramScan now answers 3 clocks after treeLocX/treeLocY are given (registers inside the RAM),
-// so the location, ~full and searchDone of that clock wait 3 clocks to meet isTree
-reg [47:0] scanLoc;     // the newest location in [15:0], the one isTree belongs to in [47:32]
-reg [2:0] scanWrite, scanDone;
+wire empty;
+assign empty = treeAddr == numTrees;    //every tree in the list has been given out
 
 integer k;
 always @ (posedge clk or posedge rst)
 begin
     if(rst)
     begin
-        treeLocX <= 0;
-        treeLocY <= 0;
-        searchDone <= 1'b0;
+        treeAddr <= 0;
         partSW <= 0;
-        scanLoc <= 0;
-        scanWrite <= 0;
-        scanDone <= 0;
+        popReg <= 1'b0;
     end
     else
     begin
         partSW <= partSWI;
-        scanLoc <= {scanLoc[31:0],treeLocX,treeLocY};
-        scanWrite <= {scanWrite[1:0],~full};
-        scanDone <= {scanDone[1:0],searchDone};
-        if(treeLocX < 139 & ~full)
-            treeLocX <= treeLocX + 1;
-        else if(treeLocY < 139 & ~full)
-        begin
-            treeLocX <= 0;
-            treeLocY <= treeLocY + 1;
-        end
-        else if(treeLocX == 139 && treeLocY == 139)
-            searchDone <= 1'b1;
-            
+        popReg <= pop;
+        if(pop & ~empty)
+            treeAddr <= treeAddr + 1;
     end
 end
 
-// map RAM for the scan: isTree is the map bit at (treeLocX, treeLocY) (rst = the map is loading)
-wire isTree;
-mapRAM ramScan(.clk(clk),.load(rst),.loadWe(loadWe),.loadAddr(loadAddr),.loadData(loadData),.x(treeLocX),.y(treeLocY),.q(isTree));
-
-FIFO FIFO(.clk(clk),.rst(rst),.dataIn(scanLoc[47:32]),.write(scanWrite[2] & isTree),.pop(pop&~empty),.dataOut(dataOut),.full(full),.empty(empty));
+treeRAM ramTree(.clk(clk),.loadWe(loadTree),.loadAddr(loadIdx),.loadData(loadXY),.addr(treeAddr[10:0]),.q(dataOut));
 
 wire [15:0] countOut [31:0];
 for(i=0;i<32;i=i+1)
@@ -95,7 +75,7 @@ begin
         startCheck <= 0;
         pop <= 0;
         
-        if (scanDone[2] & empty && doneStat == 32'hFFFFFFFF)
+        if (empty && doneStat == 32'hFFFFFFFF)
         begin
             if(~outValid)
                 totalCount <= totalCount + countOut[sumCount];
@@ -104,7 +84,7 @@ begin
             else
                 outValid <= 1'b1;
         end
-        else if(empty | pop)
+        else if(empty | pop | popReg)   //the tree RAM needs 2 clocks after a pop
         begin
             startCheck <= 0;
         end
